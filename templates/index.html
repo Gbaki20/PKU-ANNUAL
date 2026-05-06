@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PKU 食堂年度报告</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body, html {
+            min-height: 100%;
+            background: linear-gradient(135deg, #94070A 0%, #4D0305 100%);
+            font-family: 'PingFang SC', 'Microsoft YaHei', sans-serif;
+            display: flex; justify-content: center; align-items: center;
+        }
+        .container {
+            width: 100%; max-width: 460px; padding: 20px;
+        }
+        .card {
+            background: rgba(255,255,255,0.06);
+            border: 1px solid rgba(255,255,255,0.12);
+            border-radius: 24px;
+            backdrop-filter: blur(20px);
+            padding: 40px 35px;
+        }
+
+        /* 标题 */
+        .header { text-align: center; margin-bottom: 36px; }
+        .header h1 {
+            font-size: 26px; color: #F5F5DC; letter-spacing: 2px;
+            text-shadow: 0 2px 4px rgba(0,0,0,0.3);
+            margin-bottom: 8px;
+        }
+        .header p { color: rgba(255,255,255,0.55); font-size: 13px; }
+
+        /* 表单 */
+        .field { margin-bottom: 22px; }
+        .field label {
+            display: block; color: rgba(255,255,255,0.7);
+            font-size: 13px; margin-bottom: 6px; letter-spacing: 0.5px;
+        }
+        .field input {
+            width: 100%; padding: 12px 16px;
+            background: rgba(255,255,255,0.08);
+            border: 1px solid rgba(255,255,255,0.15);
+            border-radius: 12px; color: #fff;
+            font-size: 14px; outline: none;
+            transition: border-color 0.2s, box-shadow 0.2s;
+        }
+        .field input::placeholder { color: rgba(255,255,255,0.3); }
+        .field input:focus {
+            border-color: #D4AF37;
+            box-shadow: 0 0 0 3px rgba(212,175,55,0.15);
+        }
+        .field .hint {
+            color: rgba(255,255,255,0.35); font-size: 11px; margin-top: 4px;
+        }
+
+        /* 日期行 */
+        .date-row { display: flex; gap: 12px; }
+        .date-row .field { flex: 1; }
+
+        /* 按钮 */
+        .btn {
+            display: block; width: 100%; padding: 14px;
+            background: linear-gradient(135deg, #D4AF37 0%, #B8942E 100%);
+            border: none; border-radius: 14px;
+            color: #2a0a0a; font-size: 16px; font-weight: 600;
+            letter-spacing: 1px; cursor: pointer;
+            transition: transform 0.15s, box-shadow 0.15s;
+            margin-top: 8px;
+        }
+        .btn:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 6px 20px rgba(212,175,55,0.35);
+        }
+        .btn:active { transform: translateY(0); }
+        .btn:disabled {
+            opacity: 0.6; cursor: wait;
+        }
+
+        /* 加载动画 */
+        .loading { display: none; text-align: center; margin-top: 20px; }
+        .loading.show { display: block; }
+        .loading p { color: rgba(255,255,255,0.6); font-size: 13px; }
+        .spinner {
+            width: 32px; height: 32px; margin: 0 auto 10px;
+            border: 3px solid rgba(255,255,255,0.1);
+            border-top-color: #D4AF37;
+            border-radius: 50%; animation: spin 0.8s linear infinite;
+        }
+        @keyframes spin { to { transform: rotate(360deg); } }
+
+        /* 使用说明 */
+        .guide {
+            margin-top: 28px; padding: 18px 20px;
+            background: rgba(255,255,255,0.05);
+            border: 1px solid rgba(255,255,255,0.10);
+            border-radius: 14px;
+        }
+        .guide-title {
+            color: #D4AF37; font-size: 13px; font-weight: 600;
+            margin-bottom: 10px; letter-spacing: 0.5px;
+        }
+        .guide ol {
+            color: rgba(255,255,255,0.55); font-size: 12px;
+            line-height: 1.9; padding-left: 18px;
+        }
+        .guide ol li { margin-bottom: 4px; }
+        .guide em {
+            color: rgba(255,255,255,0.75); font-style: normal;
+            background: rgba(255,255,255,0.08); padding: 1px 6px;
+            border-radius: 4px; font-size: 11px;
+        }
+        .guide .warn {
+            color: rgba(212,175,55,0.7); font-size: 11px;
+            margin-top: 8px; line-height: 1.5;
+        }
+
+        /* 安全提示 */
+        .security {
+            text-align: center; margin-top: 24px;
+            color: rgba(255,255,255,0.3); font-size: 11px; line-height: 1.6;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div class="card">
+        <div class="header">
+            <h1>🍜 食堂年度报告</h1>
+            <p>输入校园卡凭证，生成你的 2025 回忆</p>
+        </div>
+
+        <form id="reportForm" action="/report" method="POST">
+            <div class="field">
+                <label for="account_no">Account 账号</label>
+                <input type="text" id="account_no" name="account_no"
+                       placeholder="例如 152732" required>
+                <div class="hint">F12 → Network → GetPersonTrjn 请求中的 account 参数</div>
+            </div>
+
+            <div class="field">
+                <label for="hallticket">Hallticket</label>
+                <input type="text" id="hallticket" name="hallticket"
+                       placeholder="例如 2F918D1F19624D6897517066DDB0806F" required>
+                <div class="hint">Cookie 中的 hallticket 值</div>
+            </div>
+
+            <div class="field">
+                <label for="session_id">Session ID</label>
+                <input type="text" id="session_id" name="session_id"
+                       placeholder="例如 3jb5vyu11obta3rtlaxywmv2" required>
+                <div class="hint">Cookie 中的 ASP.NET_SessionId 值</div>
+            </div>
+
+            <div class="date-row">
+                <div class="field">
+                    <label for="sdate">开始日期</label>
+                    <input type="date" id="sdate" name="sdate" value="2025-01-01">
+                </div>
+                <div class="field">
+                    <label for="edate">结束日期</label>
+                    <input type="date" id="edate" name="edate" value="2025-12-31">
+                </div>
+            </div>
+
+            <button type="submit" class="btn" id="submitBtn">生成我的年度报告</button>
+        </form>
+
+        <div class="loading" id="loading">
+            <div class="spinner"></div>
+            <p>正在从校园卡系统拉取数据，请稍候…</p>
+        </div>
+
+        <div class="guide">
+            <div class="guide-title">📖 如何获取这些信息？</div>
+            <ol>
+                <li>打开 <em>card.pku.edu.cn</em>，登录校园卡系统</li>
+                <li>点击右上角<em>账户管理</em>，页面中即可看到你的 Account 账号</li>
+                <li>在当前页面按 <em>F12</em> 打开开发者工具，切换到 <em>Network</em> 标签页</li>
+                <li>刷新页面，在请求列表中找到 <em>GetListByPid</em>，点击进入</li>
+                <li>切换到 <em>Cookies</em> 标签页，分别复制 <em>hallticket</em> 和 <em>ASP.NET_SessionId</em> 的值填入上方</li>
+            </ol>
+            <div class="warn">⚠ Cookie 会定期刷新，如果提交失败请重新获取 Hallticket 和 Session ID</div>
+        </div>
+
+        <div class="security">
+            🔒 你的凭证仅用于本次请求，服务器不会存储任何信息
+        </div>
+    </div>
+</div>
+
+<script>
+    document.getElementById('reportForm').addEventListener('submit', function() {
+        document.getElementById('submitBtn').disabled = true;
+        document.getElementById('submitBtn').textContent = '生成中…';
+        document.getElementById('loading').classList.add('show');
+    });
+</script>
+
+</body>
+</html>
